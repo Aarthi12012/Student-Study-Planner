@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Study Planner</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f9;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+            --text-light: #7f8c8d;
+            --primary-color: #3498db;
+            --primary-hover: #2980b9;
+            --accent-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #f5f6fa;
+            --text-light: #a0aec0;
+            --primary-color: #3498db;
+            --border-color: #2d3748;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 30px 15px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .theme-toggle-btn {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border: 2px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .theme-toggle-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .progress-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .progress-bar-container {
+            background-color: var(--border-color);
+            height: 14px;
+            border-radius: 7px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background-color: var(--accent-color);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .form-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .form-card h2 {
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        @media (max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        input, select {
+            padding: 10px;
+            font-size: 0.95rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+        }
+
+        .add-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background-color 0.2s;
+        }
+
+        .add-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .tasks-container {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .tasks-container h2 {
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .task-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            transition: opacity 0.3s, transform 0.2s;
+        }
+
+        .task-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--accent-color);
+        }
+
+        .task-details {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .task-title {
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        .task-meta {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .subject-tag {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        .delete-btn {
+            background: transparent;
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .delete-btn:hover {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+        }
+        .task-item.completed .task-title {
+            text-decoration: line-through;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-light);
+            padding: 20px 0;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>🎓 Study Planner</h1>
+            <button class="theme-toggle-btn" onclick="toggleTheme()" id="themeBtn">🌙 Dark Mode</button>
+        </header>
+
+        <section class="progress-card">
+            <div class="progress-header">
+                <span>Course Progression Tracker</span>
+                <span id="progressText">0% Completed (0/0 Tasks)</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </section>
+
+        <section class="form-card">
+            <h2>Add New Study Session / Assignment</h2>
+            <form id="taskForm" onsubmit="addTask(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="taskName">Task/Topic Name</label>
+                        <input type="text" id="taskName" placeholder="e.g., Read Chapter 4, Finish Lab Report" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="subject">Subject</label>
+                        <input type="text" id="subject" placeholder="e.g., Math, Bio" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="deadline">Deadline</label>
+                        <input type="date" id="deadline" required>
+                    </div>
+                    <button type="submit" class="add-btn">+ Add Task</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="tasks-container">
+            <h2>My Study Agenda</h2>
+            <ul class="task-list" id="taskList"></ul>
+            <div id="emptyState" class="empty-state">No study tasks added yet. Fill out the form above to start organizing!</div>
+        </section>
+    </div>
+
+    <script>
+        // Data State Store Array (Hydrates from storage)
+        let tasks = JSON.parse(localStorage.getItem('student_planner_tasks')) || [];
+
+        function saveToStorage() {
+            localStorage.setItem('student_planner_tasks', JSON.stringify(tasks));
+        }
+
+        function addTask(event) {
+            event.preventDefault();
+
+            const nameInput = document.getElementById('taskName');
+            const subjectInput = document.getElementById('subject');
+            const deadlineInput = document.getElementById('deadline');
+
+            const newTask = {
+                id: Date.now(),
+                name: nameInput.value,
+                subject: subjectInput.value,
+                deadline: deadlineInput.value,
+                completed: false
+            };
+
+            tasks.push(newTask);
+            saveToStorage();
+            renderTasks();
+            updateProgress();
+
+            nameInput.value = '';
+            subjectInput.value = '';
+            deadlineInput.value = '';
+        }
+
+        function toggleTaskComplete(id) {
+            tasks = tasks.map(task => {
+                if (task.id === id) {
+                    return { ...task, completed: !task.completed };
+                }
+                return task;
+            });
+            saveToStorage();
+            renderTasks();
+            updateProgress();
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+            saveToStorage();
+            renderTasks();
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            
+            const totalTasks = tasks.length;
+            const completedTasks = tasks.filter(t => t.completed).length;
+            
+            if (totalTasks === 0) {
+                progressBar.style.width = '0%';
+                progressText.innerText = '0% Completed (0/0 Tasks)';
+                return;
+            }
+
+            const percentage = Math.round((completedTasks / totalTasks) * 100);
+            progressBar.style.width = `${percentage}%`;
+            progressText.innerText = `${percentage}% Completed (${completedTasks}/${totalTasks} Tasks)`;
+        }
+
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            const emptyState = document.getElementById('emptyState');
+            
+            taskList.innerHTML = '';
+
+            if (tasks.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            } else {
+                emptyState.style.display = 'none';
+            }
+
+            tasks.forEach(task => {
+                const li = document.createElement('li');
+                li.className = `task-item ${task.completed ? 'completed' : ''}`;
+
+                const dateOptions = { month: 'short', day: 'numeric', year: 'numeric' };
+                const formattedDate = new Date(task.deadline).toLocaleDateString('en-US', dateOptions);
+
+                li.innerHTML = `
+                    <div class="task-left">
+                        <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTaskComplete(${task.id})">
+                        <div class="task-details">
+                            <span class="task-title">${task.name}</span>
+                            <div class="task-meta">
+                                <span class="subject-tag">${task.subject}</span>
+                                📅 Due: ${formattedDate}
+                            </div>
+                        </div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteTask(${task.id})">Remove</button>
+                `;
+                taskList.appendChild(li);
+            });
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const themeBtn = document.getElementById('themeBtn');
+            const currentTheme = body.getAttribute('data-theme');
+
+            if (currentTheme === 'dark') {
+                body.removeAttribute('data-theme');
+                themeBtn.innerText = '🌙 Dark Mode';
+                localStorage.setItem('planner_theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeBtn.innerText = '☀️ Light Mode';
+                localStorage.setItem('planner_theme', 'dark');
+            }
+        }
+
+        // Initialize state on render load
+        window.onload = function() {
+            // Restore persistent theme preference
+            const savedTheme = localStorage.getItem('planner_theme');
+            if(savedTheme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.getElementById('themeBtn').innerText = '☀️ Light Mode';
+            }
+            renderTasks();
+            updateProgress();
+        };
+    </script>
+</body>
+</html>
